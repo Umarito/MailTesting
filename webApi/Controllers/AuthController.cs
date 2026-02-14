@@ -46,8 +46,8 @@ public class AuthController : ControllerBase
         return Ok(new { token });
     }
 
-    [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginDto dto)
+   [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email);
         if (user is null)
@@ -57,15 +57,17 @@ public class AuthController : ControllerBase
             user, dto.Password, lockoutOnFailure: true);
 
         if (!check.Succeeded)
+        {         
             return Unauthorized(new
             {
                 message = check.IsLockedOut ? "Locked out (too many attempts)" : "Invalid credentials"
             });
-
+        }
         var token = await _jwt.CreateTokenAsync(user);
         return Ok(new { token });
     }
-
+    
+    [Authorize]
     [HttpPost("logout")]
     public IActionResult Logout()
         => Ok(new { message = "JWT logout: delete token on client" });

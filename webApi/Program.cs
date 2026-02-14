@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using WebApi.AuthService;
 using WebApi.EmailService;
 using WebApi.Entities;
+using WebApi.Seeds;
 
 var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddDbContext<ApplicationDbContext>(opt =>
@@ -109,6 +110,24 @@ builder.Services.AddSwaggerGen(options=>{
 
 
 var app = builder.Build(); 
+
+try
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var services = scope.ServiceProvider;
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await DefaultRoles.SeedRoles(roleManager);
+
+    app.Logger.LogInformation("Finished Seeding Default Data");
+    app.Logger.LogInformation("Application Starting");
+}
+catch (Exception ex)
+{
+    app.Logger.LogError("An Error occurred while seeding the db:  {ExMessage}", ex.Message);
+}
+
+
 
 if (app.Environment.IsDevelopment())
 {

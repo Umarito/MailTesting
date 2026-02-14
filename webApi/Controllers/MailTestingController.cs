@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +14,11 @@ namespace WebApi.Controllers
         private readonly IEmailService _emailService = service;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> SendTestEmail()
         {
-            await _emailService.SendAsync("umarmitzoev@gmail.com",
+            await _emailService.SendAsync("u9884118@gmail.com",
             "Testing SMTP",
             "Salom, if you are reading this, it is ok!");
             return Ok();
@@ -40,6 +42,7 @@ namespace WebApi.Controllers
         
             return Ok();
         }
+        
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
